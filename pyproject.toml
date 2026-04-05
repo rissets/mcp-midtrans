@@ -1,6 +1,6 @@
 [project]
 name = "mcp-midtrans"
-version = "1.0.0"
+version = "2.0.0"
 description = "MCP Server for Midtrans Payment Gateway Documentation - Helps AI agents understand and implement Midtrans integration"
 readme = "README.md"
 requires-python = ">=3.11"

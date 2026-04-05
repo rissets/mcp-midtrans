@@ -1,9 +1,12 @@
 """
 MCP Midtrans - Midtrans Payment Gateway Documentation MCP Server.
 
-This server provides comprehensive Midtrans documentation, API references,
+This server provides comprehensive Midtrans Core API documentation, API references,
 payment method guides, implementation examples, and best practices to help
 AI agents understand and implement Midtrans payment gateway integration.
+
+Languages supported: Python, JavaScript/TypeScript, Go, Rust
+Focus: Core API (NOT Snap)
 """
 
 from enum import Enum
@@ -15,6 +18,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from mcp_midtrans.knowledge_base import (
     API_ENDPOINTS,
     AUTHORIZATION_GUIDE,
+    CHANNEL_RESPONSE_CODES,
     CHARGE_TRANSACTION_GUIDE,
     DOCUMENTATION_MAP,
     HTTP_REQUEST_GUIDE,
@@ -27,21 +31,22 @@ from mcp_midtrans.knowledge_base import (
     PAYMENT_LINK_GUIDE,
     PAYMENT_METHOD_DETAILS,
     PAYMENT_METHODS_LIST,
-    SNAP_API_GUIDE,
     STATUS_CODES,
     SUBSCRIPTION_GUIDE,
     TESTING_CREDENTIALS,
     TRANSACTION_MANAGEMENT_GUIDE,
+    TRANSACTION_STATUS_GUIDE,
 )
 
 mcp = FastMCP(
     "midtrans_mcp",
     instructions=(
-        "MCP server for Midtrans payment gateway documentation. "
-        "Use these tools to get comprehensive information about Midtrans APIs, "
+        "MCP server for Midtrans payment gateway Core API documentation. "
+        "Use these tools to get comprehensive information about Midtrans Core APIs, "
         "payment methods, integration guides, code examples, and best practices. "
         "Start with midtrans_get_documentation_map to see all available topics, "
-        "then drill down into specific areas using the other tools."
+        "then drill down into specific areas using the other tools. "
+        "Supported languages: Python, JavaScript/TypeScript, Go, Rust."
     ),
 )
 
@@ -57,6 +62,8 @@ class PaymentMethod(str, Enum):
     QRIS = "qris"
     SHOPEEPAY = "shopeepay"
     OVO = "ovo"
+    DANA = "dana"
+    GOOGLE_PAY = "google_pay"
     BCA_VA = "bca_va"
     BNI_VA = "bni_va"
     BRI_VA = "bri_va"
@@ -84,6 +91,9 @@ class JsonObjectType(str, Enum):
     OVO = "ovo_object"
     CONVENIENCE_STORE = "convenience_store_object"
     ACTION = "action_object"
+    PAYMENT_AMOUNT = "payment_amount_object"
+    DANA = "dana_object"
+    GOOGLE_PAY = "google_pay_object"
 
 
 class StatusCodeRange(str, Enum):
@@ -95,10 +105,9 @@ class StatusCodeRange(str, Enum):
 
 class ProgrammingLanguage(str, Enum):
     PYTHON = "python"
-    DJANGO = "django"
-    NODEJS = "nodejs"
+    JAVASCRIPT = "javascript"
     GO = "go"
-    PHP = "php"
+    RUST = "rust"
 
 
 class DocumentationTopic(str, Enum):
@@ -106,11 +115,12 @@ class DocumentationTopic(str, Enum):
     AUTHORIZATION = "authorization"
     HTTP_REQUEST = "http_request"
     API_ENDPOINTS = "api_endpoints"
-    SNAP = "snap"
     CHARGE = "charge"
     PAYMENT_METHODS = "payment_methods"
     NOTIFICATION = "notification"
     TRANSACTION_MANAGEMENT = "transaction_management"
+    TRANSACTION_STATUS = "transaction_status"
+    CHANNEL_RESPONSE = "channel_response"
     SUBSCRIPTION = "subscription"
     PAYMENT_LINK = "payment_link"
     INVOICING = "invoicing"
@@ -139,8 +149,9 @@ class GetDocumentationTopicInput(BaseModel):
         ...,
         description=(
             "Documentation topic to retrieve. Options: "
-            "overview, authorization, http_request, api_endpoints, snap, charge, "
-            "payment_methods, notification, transaction_management, subscription, "
+            "overview, authorization, http_request, api_endpoints, charge, "
+            "payment_methods, notification, transaction_management, "
+            "transaction_status, channel_response, subscription, "
             "payment_link, invoicing, merchant_balance, testing, status_codes"
         ),
     )
@@ -155,8 +166,9 @@ class GetPaymentMethodGuideInput(BaseModel):
         ...,
         description=(
             "Payment method to get guide for. Options: "
-            "credit_card, gopay, qris, shopeepay, ovo, bca_va, bni_va, bri_va, "
-            "permata_va, mandiri_bill, cimb_va, indomaret, alfamart, akulaku, kredivo"
+            "credit_card, gopay, qris, shopeepay, ovo, dana, google_pay, "
+            "bca_va, bni_va, bri_va, permata_va, mandiri_bill, cimb_va, "
+            "indomaret, alfamart, akulaku, kredivo"
         ),
     )
 
@@ -173,7 +185,8 @@ class GetJsonObjectSchemaInput(BaseModel):
             "transaction_details, customer_details, item_details, seller_details, "
             "custom_expiry, credit_card_object, gopay_object, shopeepay_object, "
             "bank_transfer_object, echannel_object, qris_object, ovo_object, "
-            "convenience_store_object, action_object"
+            "convenience_store_object, action_object, payment_amount_object, "
+            "dana_object, google_pay_object"
         ),
     )
 
@@ -196,7 +209,7 @@ class GetCodeExampleInput(BaseModel):
 
     language: ProgrammingLanguage = Field(
         ...,
-        description="Programming language: python, django, nodejs, go, or php",
+        description="Programming language: python, javascript, go, or rust",
     )
 
 
@@ -252,13 +265,13 @@ class GetChargeExampleInput(BaseModel):
     },
 )
 async def midtrans_get_documentation_map(params: GetDocumentationMapInput) -> str:
-    """Get the complete Midtrans documentation map showing all available topics,
-    APIs, payment methods, and guides. Use this as your starting point to
+    """Get the complete Midtrans Core API documentation map showing all available
+    topics, APIs, payment methods, and guides. Use this as your starting point to
     understand what documentation is available and navigate to specific topics.
 
     Returns:
         str: Complete documentation map with categorized links to all Midtrans
-        documentation topics including APIs, payment methods, and guides.
+        Core API documentation topics including APIs, payment methods, and guides.
     """
     return DOCUMENTATION_MAP
 
@@ -274,12 +287,12 @@ async def midtrans_get_documentation_map(params: GetDocumentationMapInput) -> st
     },
 )
 async def midtrans_get_documentation(params: GetDocumentationTopicInput) -> str:
-    """Get detailed documentation for a specific Midtrans topic.
+    """Get detailed documentation for a specific Midtrans Core API topic.
 
-    Covers: overview, authorization, HTTP requests, API endpoints, Snap integration,
+    Covers: overview, authorization, HTTP requests, API endpoints,
     charge transactions, payment methods list, notifications, transaction management,
-    subscriptions, payment links, invoicing, merchant balance, testing credentials,
-    and status codes.
+    transaction status guide, channel response codes, subscriptions, payment links,
+    invoicing, merchant balance, testing credentials, and status codes.
 
     Args:
         params: Contains the topic to retrieve documentation for.
@@ -293,11 +306,12 @@ async def midtrans_get_documentation(params: GetDocumentationTopicInput) -> str:
         DocumentationTopic.AUTHORIZATION: AUTHORIZATION_GUIDE,
         DocumentationTopic.HTTP_REQUEST: HTTP_REQUEST_GUIDE,
         DocumentationTopic.API_ENDPOINTS: API_ENDPOINTS,
-        DocumentationTopic.SNAP: SNAP_API_GUIDE,
         DocumentationTopic.CHARGE: CHARGE_TRANSACTION_GUIDE,
         DocumentationTopic.PAYMENT_METHODS: PAYMENT_METHODS_LIST,
         DocumentationTopic.NOTIFICATION: NOTIFICATION_GUIDE,
         DocumentationTopic.TRANSACTION_MANAGEMENT: TRANSACTION_MANAGEMENT_GUIDE,
+        DocumentationTopic.TRANSACTION_STATUS: TRANSACTION_STATUS_GUIDE,
+        DocumentationTopic.CHANNEL_RESPONSE: CHANNEL_RESPONSE_CODES,
         DocumentationTopic.SUBSCRIPTION: SUBSCRIPTION_GUIDE,
         DocumentationTopic.PAYMENT_LINK: PAYMENT_LINK_GUIDE,
         DocumentationTopic.INVOICING: INVOICING_GUIDE,
@@ -330,9 +344,9 @@ async def midtrans_get_payment_method_guide(
     Includes charge request format, response format, integration flow,
     special features, and sandbox testing information.
 
-    Supported: credit_card, gopay, qris, shopeepay, ovo, bca_va, bni_va,
-    bri_va, permata_va, mandiri_bill, cimb_va, indomaret, alfamart,
-    akulaku, kredivo.
+    Supported: credit_card, gopay, qris, shopeepay, ovo, dana, google_pay,
+    bca_va, bni_va, bri_va, permata_va, mandiri_bill, cimb_va,
+    indomaret, alfamart, akulaku, kredivo.
 
     Args:
         params: Contains the payment method to get the guide for.
@@ -371,7 +385,8 @@ async def midtrans_get_json_object_schema(
     Available objects: transaction_details, customer_details, item_details,
     seller_details, custom_expiry, credit_card_object, gopay_object,
     shopeepay_object, bank_transfer_object, echannel_object, qris_object,
-    ovo_object, convenience_store_object, action_object.
+    ovo_object, convenience_store_object, action_object, payment_amount_object,
+    dana_object, google_pay_object.
 
     Args:
         params: Contains the object type to get schema for.
@@ -427,14 +442,15 @@ async def midtrans_get_status_codes(params: GetStatusCodesInput) -> str:
     },
 )
 async def midtrans_get_code_example(params: GetCodeExampleInput) -> str:
-    """Get complete implementation code examples for Midtrans integration
+    """Get complete implementation code examples for Midtrans Core API integration
     in a specific programming language.
 
-    Includes: library installation, Snap integration, Core API integration,
-    notification handler, signature verification, and full working examples.
+    Includes: charge transactions, transaction status checks, cancellation,
+    refunds, notification/webhook handlers with signature verification,
+    and subscription management.
 
-    Available languages: python (Flask/FastAPI), django (Django views/REST),
-    nodejs (Express), go (net/http), php (Laravel/native).
+    Available languages: python (requests/Flask/FastAPI), javascript (fetch/Express
+    with TypeScript types), go (net/http), rust (reqwest/actix-web/axum).
 
     Args:
         params: Contains the programming language.
@@ -448,7 +464,7 @@ async def midtrans_get_code_example(params: GetCodeExampleInput) -> str:
         return result
     return (
         f"Code example for '{params.language}' not found. "
-        "Available: python, django, nodejs, go, php"
+        "Available: python, javascript, go, rust"
     )
 
 
@@ -465,7 +481,7 @@ async def midtrans_get_code_example(params: GetCodeExampleInput) -> str:
 async def midtrans_search_documentation(
     params: SearchDocumentationInput,
 ) -> str:
-    """Search across all Midtrans documentation for relevant information.
+    """Search across all Midtrans Core API documentation for relevant information.
 
     Searches through all documentation topics, payment method guides,
     JSON schemas, code examples, and reference materials.
@@ -482,17 +498,17 @@ async def midtrans_search_documentation(
     query = params.query.lower()
     results: list[str] = []
 
-    # Search all documentation sources
     all_docs = {
         "Overview": MIDTRANS_OVERVIEW,
         "Authorization": AUTHORIZATION_GUIDE,
         "HTTP Request": HTTP_REQUEST_GUIDE,
         "API Endpoints": API_ENDPOINTS,
-        "Snap API": SNAP_API_GUIDE,
         "Charge Transaction": CHARGE_TRANSACTION_GUIDE,
         "Payment Methods": PAYMENT_METHODS_LIST,
         "Notification Handling": NOTIFICATION_GUIDE,
         "Transaction Management": TRANSACTION_MANAGEMENT_GUIDE,
+        "Transaction Status": TRANSACTION_STATUS_GUIDE,
+        "Channel Response Codes": CHANNEL_RESPONSE_CODES,
         "Subscription": SUBSCRIPTION_GUIDE,
         "Payment Link": PAYMENT_LINK_GUIDE,
         "Invoicing": INVOICING_GUIDE,
@@ -532,7 +548,7 @@ async def midtrans_search_documentation(
     return (
         f"No documentation found matching '{params.query}'. "
         "Try broader terms or use midtrans_get_documentation_map to browse available topics. "
-        "Example queries: 'gopay', 'virtual account', 'notification', 'refund', 'snap'"
+        "Example queries: 'gopay', 'virtual account', 'notification', 'refund', 'subscription'"
     )
 
 
@@ -596,6 +612,16 @@ async def midtrans_get_charge_example(params: GetChargeExampleInput) -> str:
         request_body["payment_type"] = "ovo"
         # OVO requires phone in customer_details
         params.include_customer_details = True
+    elif method == "dana":
+        request_body["payment_type"] = "dana"
+        request_body["dana"] = {
+            "callback_url": "https://yourapp.com/dana-finish",
+        }
+    elif method == "google_pay":
+        request_body["payment_type"] = "googlepay"
+        request_body["payment_amount"] = {
+            "paid_amount": 100000,
+        }
     elif method in ("bca_va", "bni_va", "bri_va", "permata_va", "cimb_va"):
         bank = method.replace("_va", "")
         request_body["payment_type"] = "bank_transfer"
@@ -673,6 +699,11 @@ curl -X POST https://api.sandbox.midtrans.com/v2/charge \\
         result += "- Set `authentication: true` for 3D Secure (recommended)\n"
     elif method == "ovo":
         result += "- `customer_details.phone` is REQUIRED for OVO\n"
+    elif method == "dana":
+        result += "- `callback_url` is REQUIRED for DANA to redirect user back\n"
+    elif method == "google_pay":
+        result += "- Google Pay uses `googlepay` as payment_type\n"
+        result += "- `payment_amount.paid_amount` specifies the amount charged\n"
     elif method == "kredivo":
         result += "- `item_details` is REQUIRED for Kredivo\n"
 
@@ -698,6 +729,8 @@ async def midtrans_get_notification_handler(
     Includes: signature verification, transaction status handling,
     idempotent processing, and error handling.
 
+    Available languages: python, javascript, go, rust.
+
     Args:
         params: Contains the programming language.
 
@@ -707,8 +740,9 @@ async def midtrans_get_notification_handler(
     """
     handlers = {
         "python": """
-# Python Notification Handler (Flask)
+# Python Notification Handler (Flask + FastAPI)
 
+## Flask Version
 ```python
 import hashlib
 import json
@@ -718,36 +752,28 @@ app = Flask(__name__)
 SERVER_KEY = "SB-Mid-server-xxxx"  # Store in environment variable!
 
 def verify_signature(notification: dict) -> bool:
-    \"\"\"Verify Midtrans notification signature.\"\"\"
     order_id = notification.get("order_id", "")
     status_code = notification.get("status_code", "")
     gross_amount = notification.get("gross_amount", "")
     signature = notification.get("signature_key", "")
-    
     raw = f"{order_id}{status_code}{gross_amount}{SERVER_KEY}"
     calculated = hashlib.sha512(raw.encode()).hexdigest()
     return calculated == signature
 
 def process_transaction(order_id: str, status: str, fraud_status: str, payment_type: str):
-    \"\"\"Process transaction based on status. Implement your business logic here.\"\"\"
     if status == "capture":
         if payment_type == "credit_card":
             if fraud_status == "accept":
-                # Card payment successful
                 update_order_status(order_id, "paid")
             elif fraud_status == "challenge":
-                # Needs manual review in Midtrans Dashboard
                 update_order_status(order_id, "review")
             elif fraud_status == "deny":
                 update_order_status(order_id, "denied")
     elif status == "settlement":
-        # Payment complete (bank transfer, e-wallet, etc.)
         update_order_status(order_id, "paid")
     elif status == "pending":
-        # Waiting for customer to complete payment
         update_order_status(order_id, "pending")
     elif status in ("deny", "cancel", "expire"):
-        # Payment failed or expired
         update_order_status(order_id, "failed")
     elif status == "refund":
         update_order_status(order_id, "refunded")
@@ -755,34 +781,22 @@ def process_transaction(order_id: str, status: str, fraud_status: str, payment_t
         update_order_status(order_id, "partial_refund")
 
 def update_order_status(order_id: str, status: str):
-    \"\"\"Update your database. Implement based on your ORM/database.\"\"\"
     print(f"Order {order_id} -> {status}")
     # db.orders.update(order_id, status=status)
 
 @app.route("/midtrans/notification", methods=["POST"])
 def handle_notification():
-    # Parse notification
     notification = request.json
     if not notification:
         abort(400, "Empty notification body")
-    
-    # CRITICAL: Verify signature
     if not verify_signature(notification):
         abort(403, "Invalid signature")
-    
-    # Extract fields
+
     order_id = notification["order_id"]
     transaction_status = notification["transaction_status"]
     fraud_status = notification.get("fraud_status", "")
     payment_type = notification.get("payment_type", "")
-    
-    # Process idempotently (check if already processed)
-    # if is_already_processed(order_id, transaction_status):
-    #     return jsonify({"status": "ok"})
-    
     process_transaction(order_id, transaction_status, fraud_status, payment_type)
-    
-    # Return 200 immediately (do heavy processing async)
     return jsonify({"status": "ok"})
 
 if __name__ == "__main__":
@@ -795,34 +809,31 @@ from fastapi import FastAPI, Request, HTTPException
 import hashlib
 
 app = FastAPI()
-SERVER_KEY = "SB-Mid-server-xxxx"
+SERVER_KEY = "SB-Mid-server-xxxx"  # Store in environment variable!
 
 @app.post("/midtrans/notification")
 async def handle_notification(request: Request):
     notification = await request.json()
-    
-    # Verify signature
     order_id = notification.get("order_id", "")
     status_code = notification.get("status_code", "")
     gross_amount = notification.get("gross_amount", "")
     signature = notification.get("signature_key", "")
-    
+
     raw = f"{order_id}{status_code}{gross_amount}{SERVER_KEY}"
     expected = hashlib.sha512(raw.encode()).hexdigest()
-    
     if expected != signature:
         raise HTTPException(status_code=403, detail="Invalid signature")
-    
+
     status = notification["transaction_status"]
     fraud = notification.get("fraud_status", "")
-    
     # Process based on status...
     return {"status": "ok"}
 ```
 """,
-        "nodejs": """
-# Node.js Notification Handler (Express)
+        "javascript": """
+# JavaScript/TypeScript Notification Handler (Express)
 
+## JavaScript (Express)
 ```javascript
 const express = require('express');
 const crypto = require('crypto');
@@ -842,13 +853,9 @@ function processTransaction(orderId, status, fraudStatus, paymentType) {
   switch (status) {
     case 'capture':
       if (paymentType === 'credit_card') {
-        if (fraudStatus === 'accept') {
-          updateOrderStatus(orderId, 'paid');
-        } else if (fraudStatus === 'challenge') {
-          updateOrderStatus(orderId, 'review');
-        } else if (fraudStatus === 'deny') {
-          updateOrderStatus(orderId, 'denied');
-        }
+        if (fraudStatus === 'accept') updateOrderStatus(orderId, 'paid');
+        else if (fraudStatus === 'challenge') updateOrderStatus(orderId, 'review');
+        else if (fraudStatus === 'deny') updateOrderStatus(orderId, 'denied');
       }
       break;
     case 'settlement':
@@ -865,26 +872,87 @@ function processTransaction(orderId, status, fraudStatus, paymentType) {
     case 'refund':
       updateOrderStatus(orderId, 'refunded');
       break;
+    case 'partial_refund':
+      updateOrderStatus(orderId, 'partial_refund');
+      break;
   }
 }
 
 function updateOrderStatus(orderId, status) {
   console.log(`Order ${orderId} -> ${status}`);
-  // Implement your database update logic
 }
 
 app.post('/midtrans/notification', (req, res) => {
   const notification = req.body;
-  
-  // CRITICAL: Verify signature
   if (!verifySignature(notification)) {
     return res.status(403).json({ error: 'Invalid signature' });
   }
-  
   const { order_id, transaction_status, fraud_status, payment_type } = notification;
   processTransaction(order_id, transaction_status, fraud_status || '', payment_type || '');
-  
-  // Return 200 immediately
+  res.status(200).json({ status: 'ok' });
+});
+
+app.listen(3000, () => console.log('Server running on port 3000'));
+```
+
+## TypeScript Version
+```typescript
+import express, { Request, Response } from 'express';
+import crypto from 'crypto';
+
+interface MidtransNotification {
+  order_id: string;
+  status_code: string;
+  gross_amount: string;
+  signature_key: string;
+  transaction_status: string;
+  fraud_status?: string;
+  payment_type?: string;
+}
+
+const app = express();
+app.use(express.json());
+
+const SERVER_KEY = process.env.MIDTRANS_SERVER_KEY || 'SB-Mid-server-xxxx';
+
+function verifySignature(notification: MidtransNotification): boolean {
+  const { order_id, status_code, gross_amount, signature_key } = notification;
+  const raw = order_id + status_code + gross_amount + SERVER_KEY;
+  const hash = crypto.createHash('sha512').update(raw).digest('hex');
+  return hash === signature_key;
+}
+
+app.post('/midtrans/notification', (req: Request, res: Response) => {
+  const notification = req.body as MidtransNotification;
+  if (!verifySignature(notification)) {
+    return res.status(403).json({ error: 'Invalid signature' });
+  }
+
+  const { order_id, transaction_status, fraud_status, payment_type } = notification;
+
+  switch (transaction_status) {
+    case 'capture':
+      if (payment_type === 'credit_card' && fraud_status === 'accept') {
+        console.log(`Order ${order_id}: paid`);
+      }
+      break;
+    case 'settlement':
+      console.log(`Order ${order_id}: paid`);
+      break;
+    case 'pending':
+      console.log(`Order ${order_id}: pending`);
+      break;
+    case 'cancel':
+    case 'deny':
+    case 'expire':
+      console.log(`Order ${order_id}: failed`);
+      break;
+    case 'refund':
+    case 'partial_refund':
+      console.log(`Order ${order_id}: refunded`);
+      break;
+  }
+
   res.status(200).json({ status: 'ok' });
 });
 
@@ -929,22 +997,24 @@ func handleNotification(w http.ResponseWriter, r *http.Request) {
         http.Error(w, "Method not allowed", 405)
         return
     }
-    
+
     var notification Notification
     if err := json.NewDecoder(r.Body).Decode(&notification); err != nil {
         http.Error(w, "Bad request", 400)
         return
     }
-    
+
     if !verifySignature(notification) {
         http.Error(w, "Invalid signature", 403)
         return
     }
-    
+
     switch notification.TransactionStatus {
     case "capture":
         if notification.FraudStatus == "accept" {
             log.Printf("Order %s: paid", notification.OrderID)
+        } else if notification.FraudStatus == "challenge" {
+            log.Printf("Order %s: review", notification.OrderID)
         }
     case "settlement":
         log.Printf("Order %s: paid", notification.OrderID)
@@ -952,10 +1022,10 @@ func handleNotification(w http.ResponseWriter, r *http.Request) {
         log.Printf("Order %s: pending", notification.OrderID)
     case "cancel", "deny", "expire":
         log.Printf("Order %s: failed", notification.OrderID)
-    case "refund":
+    case "refund", "partial_refund":
         log.Printf("Order %s: refunded", notification.OrderID)
     }
-    
+
     w.Header().Set("Content-Type", "application/json")
     w.WriteHeader(200)
     json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
@@ -967,78 +1037,156 @@ func main() {
 }
 ```
 """,
-        "php": """
-# PHP Notification Handler
+        "rust": """
+# Rust Notification Handler (Actix-web)
 
-```php
-<?php
-$serverKey = getenv('MIDTRANS_SERVER_KEY') ?: 'SB-Mid-server-xxxx';
+## Cargo.toml dependencies
+```toml
+[dependencies]
+actix-web = "4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+hex = "0.4"
+tokio = { version = "1", features = ["full"] }
+```
 
-// Get raw POST body
-$rawBody = file_get_contents('php://input');
-$notification = json_decode($rawBody, true);
+## src/main.rs
+```rust
+use actix_web::{web, App, HttpServer, HttpResponse, middleware};
+use serde::{Deserialize, Serialize};
+use sha2::{Sha512, Digest};
 
-if (!$notification) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Invalid JSON']);
-    exit;
+#[derive(Deserialize)]
+struct Notification {
+    order_id: String,
+    status_code: String,
+    gross_amount: String,
+    signature_key: String,
+    transaction_status: String,
+    fraud_status: Option<String>,
+    payment_type: Option<String>,
 }
 
-// Verify signature
-$orderId = $notification['order_id'];
-$statusCode = $notification['status_code'];
-$grossAmount = $notification['gross_amount'];
-$signatureKey = $notification['signature_key'];
-
-$raw = $orderId . $statusCode . $grossAmount . $serverKey;
-$expectedSignature = hash('sha512', $raw);
-
-if ($expectedSignature !== $signatureKey) {
-    http_response_code(403);
-    echo json_encode(['error' => 'Invalid signature']);
-    exit;
+#[derive(Serialize)]
+struct Response {
+    status: String,
 }
 
-// Process transaction
-$transactionStatus = $notification['transaction_status'];
-$fraudStatus = $notification['fraud_status'] ?? '';
-$paymentType = $notification['payment_type'] ?? '';
+fn verify_signature(notification: &Notification, server_key: &str) -> bool {
+    let raw = format!(
+        "{}{}{}{}",
+        notification.order_id,
+        notification.status_code,
+        notification.gross_amount,
+        server_key
+    );
+    let mut hasher = Sha512::new();
+    hasher.update(raw.as_bytes());
+    let result = hex::encode(hasher.finalize());
+    result == notification.signature_key
+}
 
-switch ($transactionStatus) {
-    case 'capture':
-        if ($paymentType === 'credit_card') {
-            if ($fraudStatus === 'accept') {
-                updateOrderStatus($orderId, 'paid');
-            } elseif ($fraudStatus === 'challenge') {
-                updateOrderStatus($orderId, 'review');
-            } elseif ($fraudStatus === 'deny') {
-                updateOrderStatus($orderId, 'denied');
+async fn handle_notification(
+    body: web::Json<Notification>,
+) -> HttpResponse {
+    let server_key = std::env::var("MIDTRANS_SERVER_KEY")
+        .unwrap_or_else(|_| "SB-Mid-server-xxxx".to_string());
+
+    if !verify_signature(&body, &server_key) {
+        return HttpResponse::Forbidden().json(Response {
+            status: "invalid signature".to_string(),
+        });
+    }
+
+    let fraud_status = body.fraud_status.as_deref().unwrap_or("");
+    let payment_type = body.payment_type.as_deref().unwrap_or("");
+
+    match body.transaction_status.as_str() {
+        "capture" => {
+            if payment_type == "credit_card" {
+                match fraud_status {
+                    "accept" => println!("Order {}: paid", body.order_id),
+                    "challenge" => println!("Order {}: review", body.order_id),
+                    "deny" => println!("Order {}: denied", body.order_id),
+                    _ => {}
+                }
             }
         }
-        break;
-    case 'settlement':
-        updateOrderStatus($orderId, 'paid');
-        break;
-    case 'pending':
-        updateOrderStatus($orderId, 'pending');
-        break;
-    case 'cancel':
-    case 'deny':
-    case 'expire':
-        updateOrderStatus($orderId, 'failed');
-        break;
-    case 'refund':
-        updateOrderStatus($orderId, 'refunded');
-        break;
+        "settlement" => println!("Order {}: paid", body.order_id),
+        "pending" => println!("Order {}: pending", body.order_id),
+        "cancel" | "deny" | "expire" => println!("Order {}: failed", body.order_id),
+        "refund" | "partial_refund" => println!("Order {}: refunded", body.order_id),
+        _ => println!("Order {}: unknown status {}", body.order_id, body.transaction_status),
+    }
+
+    HttpResponse::Ok().json(Response {
+        status: "ok".to_string(),
+    })
 }
 
-function updateOrderStatus($orderId, $status) {
-    // Implement your database update logic
-    error_log("Order $orderId -> $status");
+#[actix_web::main]
+async fn main() -> std::io::Result<()> {
+    HttpServer::new(|| {
+        App::new()
+            .route("/midtrans/notification", web::post().to(handle_notification))
+    })
+    .bind("0.0.0.0:8080")?
+    .run()
+    .await
+}
+```
+
+## Axum Version
+```rust
+use axum::{routing::post, Json, Router};
+use serde::{Deserialize, Serialize};
+use sha2::{Sha512, Digest};
+
+#[derive(Deserialize)]
+struct Notification {
+    order_id: String,
+    status_code: String,
+    gross_amount: String,
+    signature_key: String,
+    transaction_status: String,
+    fraud_status: Option<String>,
+    payment_type: Option<String>,
 }
 
-http_response_code(200);
-echo json_encode(['status' => 'ok']);
+#[derive(Serialize)]
+struct Resp {
+    status: String,
+}
+
+async fn handle_notification(Json(body): Json<Notification>) -> Json<Resp> {
+    let server_key = std::env::var("MIDTRANS_SERVER_KEY")
+        .unwrap_or_else(|_| "SB-Mid-server-xxxx".to_string());
+
+    let raw = format!("{}{}{}{}", body.order_id, body.status_code, body.gross_amount, server_key);
+    let hash = hex::encode(Sha512::digest(raw.as_bytes()));
+
+    if hash != body.signature_key {
+        return Json(Resp { status: "invalid signature".to_string() });
+    }
+
+    match body.transaction_status.as_str() {
+        "settlement" | "capture" => println!("Order {}: paid", body.order_id),
+        "pending" => println!("Order {}: pending", body.order_id),
+        "cancel" | "deny" | "expire" => println!("Order {}: failed", body.order_id),
+        "refund" | "partial_refund" => println!("Order {}: refunded", body.order_id),
+        other => println!("Order {}: {}", body.order_id, other),
+    }
+
+    Json(Resp { status: "ok".to_string() })
+}
+
+#[tokio::main]
+async fn main() {
+    let app = Router::new().route("/midtrans/notification", post(handle_notification));
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:8080").await.unwrap();
+    axum::serve(listener, app).await.unwrap();
+}
 ```
 """,
     }
@@ -1046,36 +1194,7 @@ echo json_encode(['status' => 'ok']);
     result = handlers.get(params.language.value)
     if result:
         return result
-    return f"Notification handler for '{params.language}' not found. Available: python, nodejs, go, php"
-
-
-@mcp.tool(
-    name="midtrans_get_snap_integration",
-    annotations={
-        "title": "Get Snap Integration Guide",
-        "readOnlyHint": True,
-        "destructiveHint": False,
-        "idempotentHint": True,
-        "openWorldHint": False,
-    },
-)
-async def midtrans_get_snap_integration(params: GetCodeExampleInput) -> str:
-    """Get a complete Snap integration guide with both backend and frontend code
-    for a specific programming language.
-
-    Snap is Midtrans' recommended integration method with a pre-built payment UI.
-    This provides everything needed for a complete Snap integration.
-
-    Args:
-        params: Contains the programming language for backend code.
-
-    Returns:
-        str: Complete Snap integration guide including backend API call,
-        frontend Snap.js code, and notification handler.
-    """
-    return SNAP_API_GUIDE + "\n\n---\n\n" + (
-        IMPLEMENTATION_EXAMPLES.get(params.language.value, "")
-    )
+    return f"Notification handler for '{params.language}' not found. Available: python, javascript, go, rust"
 
 
 def main():
