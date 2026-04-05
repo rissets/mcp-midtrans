@@ -1,0 +1,38 @@
+[project]
+name = "mcp-midtrans"
+version = "1.0.0"
+description = "MCP Server for Midtrans Payment Gateway Documentation - Helps AI agents understand and implement Midtrans integration"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "MCP Midtrans"}
+]
+keywords = ["mcp", "midtrans", "payment-gateway", "documentation", "ai-agent"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+dependencies = [
+    "mcp[cli]>=1.2.0",
+    "pydantic>=2.0.0",
+]
+
+[project.scripts]
+mcp-midtrans = "mcp_midtrans.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_midtrans"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/mcp_midtrans"]

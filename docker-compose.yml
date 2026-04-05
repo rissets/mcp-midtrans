@@ -1,0 +1,11 @@
+# Midtrans MCP Server - Docker Compose
+# Uses stdio transport for MCP communication
+
+services:
+  mcp-midtrans:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mcp-midtrans
+    stdin_open: true
+    restart: unless-stopped
