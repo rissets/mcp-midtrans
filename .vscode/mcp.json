@@ -3,7 +3,7 @@
     "midtrans": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "${workspaceFolder}", "mcp-midtrans"]
+      "args": ["mcp-midtrans"]
     }
   }
 }

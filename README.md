@@ -174,17 +174,17 @@ cd mcp-midtrans
 
 ### Running with uvx
 
-The fastest way — no virtual environment setup needed:
+The fastest way — no install needed:
 
 ```bash
-# Run directly from the project directory
-uvx --from . mcp-midtrans
+# Run directly from PyPI
+uvx mcp-midtrans
 ```
 
 Or install as a global tool:
 
 ```bash
-uv tool install .
+uv tool install mcp-midtrans
 mcp-midtrans
 ```
 
@@ -207,12 +207,7 @@ docker compose up --build
 ### Running with pip
 
 ```bash
-# Create virtual environment
-python -m venv .venv
-source .venv/bin/activate  # macOS/Linux
-# .venv\Scripts\activate   # Windows
-
-pip install .
+pip install mcp-midtrans
 mcp-midtrans
 ```
 
@@ -232,7 +227,7 @@ Create or update `.vscode/mcp.json` in your **workspace root**:
     "midtrans": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "/absolute/path/to/mcp-midtrans", "mcp-midtrans"]
+      "args": ["mcp-midtrans"]
     }
   }
 }
@@ -274,7 +269,7 @@ Add to your project's `.mcp.json` (project root) or `~/.claude/mcp.json` (global
   "mcpServers": {
     "midtrans": {
       "command": "uvx",
-      "args": ["--from", "/absolute/path/to/mcp-midtrans", "mcp-midtrans"]
+      "args": ["mcp-midtrans"]
     }
   }
 }
@@ -315,7 +310,7 @@ Edit the config file:
   "mcpServers": {
     "midtrans": {
       "command": "uvx",
-      "args": ["--from", "/absolute/path/to/mcp-midtrans", "mcp-midtrans"]
+      "args": ["mcp-midtrans"]
     }
   }
 }
@@ -332,7 +327,7 @@ Create `.cursor/mcp.json` in your workspace root:
   "mcpServers": {
     "midtrans": {
       "command": "uvx",
-      "args": ["--from", "/absolute/path/to/mcp-midtrans", "mcp-midtrans"]
+      "args": ["mcp-midtrans"]
     }
   }
 }

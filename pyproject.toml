@@ -6,9 +6,9 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
 authors = [
-    {name = "MCP Midtrans"}
+    {name = "rissets", email = "danangharissetiawan@gmail.com"}
 ]
-keywords = ["mcp", "midtrans", "payment-gateway", "documentation", "ai-agent"]
+keywords = ["mcp", "midtrans", "payment-gateway", "documentation", "ai-agent", "model-context-protocol"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -17,12 +17,19 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Office/Business :: Financial",
 ]
 
 dependencies = [
     "mcp[cli]>=1.2.0",
     "pydantic>=2.0.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/rissets/mcp-midtrans"
+Repository = "https://github.com/rissets/mcp-midtrans"
+Issues = "https://github.com/rissets/mcp-midtrans/issues"
 
 [project.scripts]
 mcp-midtrans = "mcp_midtrans.server:main"
